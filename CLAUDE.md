@@ -74,6 +74,7 @@ _development/      planning: DISCUSSION-2026-12-09.md, logo/ (drafts + README wi
                    primerka4man/ (social avatar + VK/FB covers)
 documentation/     third-party API references (AI providers, scraping, SEO APIs, Yandex Postbox, Yandex Search)
 www/               the site (empty so far)
+_scripts/          reusable CLI scripts (yc.mjs - Yandex Cloud API helper)
 _temp/             gitignored scratch - one-shot scripts, downloads, screenshots
 ```
 
@@ -97,6 +98,23 @@ _temp/             gitignored scratch - one-shot scripts, downloads, screenshots
   machine). The `private_key` field begins with a "PLEASE DO NOT REMOVE THIS LINE!" line - strip it before signing.
 - **Never use portretpro's `yandexCloudServiceAccount` here, and never use this one for portretpro.**
 - The owner pays; Claude does not top up or change payment methods.
+- Helper: `_scripts/yc.mjs` (`token()`, `api()`, `waitOp()`), run from the repo root with `node --use-system-ca`.
+
+## Email
+
+- **Sending: Yandex Cloud Postbox** (first 2,000 emails a month free). Domain identity `primerkapro.ru` created
+  2026-12-10 through the SES-compatible API (`https://postbox.cloud.yandex.net/v2/email/identities`, header
+  `X-YaCloud-SubjectToken: <IAM token>`) with Yandex-managed DKIM: two CNAME records at reg.ru, exact values on the
+  address page in the console.
+- Service account **`postbox-sender`** (role `postbox.sender` on the folder) holds an API key scoped to
+  `yc.postbox.send`. SMTP: `postbox.cloud.yandex.net:587` STARTTLS, login = API key id, password = its secret -
+  `keys.json` → `primerkapro.postboxSmtp`.
+- **admin@primerkapro.ru is a Gmail "send mail as" address** relayed through Postbox SMTP, the same setup as
+  admin@portretpro.ru. Postbox sends do not show in Gmail's Sent folder unless Gmail itself sent them.
+- **Receiving: ImprovMX forwarding to the owner's Gmail** (MX records at reg.ru). Its free plan is one domain per
+  account and portretpro.ru uses the existing one, so primerkapro.ru has its own ImprovMX account.
+- SMTP out of the dev machine is blocked (ISP / antivirus); send from code through the Postbox HTTP API instead.
+- DNS for primerkapro.ru is at reg.ru (ns1/ns2.reg.ru); Claude has no reg.ru API access, the owner edits the zone.
 
 ## Working rules (owner's standing preferences)
 
